@@ -8,6 +8,7 @@ import { VenueService } from '../../../core/services/venue.service';
 import { EventResponse, EventStatus, VenueResponse } from '../../../core/models/api.models';
 import { getErrorMessage } from '../../../core/utils/api-error';
 import { EVENT_STATUS_LABELS } from '../../../core/labels';
+import { isPast } from '../../../core/date.config';
 
 @Component({
   selector: 'app-events',
@@ -52,6 +53,11 @@ export class Events implements OnInit {
 
   venueName(venueId: string): string {
     return this.venueNames().get(venueId) ?? 'Bilinmeyen mekan';
+  }
+
+  // Tarihi geçmiş etkinlikte Yayınla / İptal et butonları gösterilmez (backend'de de yasak)
+  isPastEvent(event: EventResponse): boolean {
+    return isPast(event.eventDate);
   }
 
   statusLabel(status: EventStatus): string {

@@ -29,6 +29,19 @@ public class Event : BaseEntity
     // Bu etkinlikte satışa açılan bölümler (fiyat + kontenjan bilgisiyle)
     public ICollection<EventSection> EventSections { get; set; } = new List<EventSection>();
 
+    /// <summary>
+    /// Etkinliğin tarihi geçti mi? Geçtiyse etkinlik salt okunur: güncellenemez, yayınlanamaz,
+    /// iptal edilemez, bölümleri değiştirilemez. Silmek (soft delete) serbest, liste temizliği için.
+    /// </summary>
+    public bool IsPast => EventDate < DateTime.UtcNow;
+
+    /// <summary>Geçmiş etkinlikte değişiklik denenirse 409 döndüren kontrol. action: hata mesajında ne denendiği.</summary>
+    public void EnsureNotPast(string action)
+    {
+        if (IsPast)
+            throw new PastEventException(action);
+    }
+
     // ---------- Durum geçişleri (iş kuralları entity'nin içinde) ----------
     // Kurallar burada olunca hangi servis çağırırsa çağırsın aynı kurallar geçerli; tek bir yerde yazılı.
 
@@ -43,8 +56,7 @@ public class Event : BaseEntity
             throw new InvalidEventStatusException(Status, "yayınlama");
 
         // Geçmiş tarihli bir etkinliği yayınlamanın anlamı yok
-        if (EventDate < DateTime.UtcNow)
-            throw new InvalidEventStatusException(Status, "geçmiş tarihli etkinliği yayınlama");
+        EnsureNotPast("yayınlama");
 
         // Satılacak hiçbir bölüm yoksa yayınlamak anlamsız: kimse bilet alamaz
         if (activeSectionCount == 0)
@@ -54,18 +66,24 @@ public class Event : BaseEntity
     }
 
     /// <summary>
-    /// Satış bölümleri (EventSection) eklenip/değiştirilip/silinebilir mi? Sadece taslakken.
+    /// Satış bölümleri (EventSection) eklenip/değiştirilip/silinebilir mi? Sadece taslakken VE tarihi geçmemişken.
     /// Yayındayken bilet satılmış olabilir, iptal edilmişse zaten değişiklik anlamsız.
+    /// Tarih kontrolü olmadan, hiç yayınlanmamış (Taslak kalmış) geçmiş bir etkinliğin kontenjanı değiştirilebiliyordu.
     /// </summary>
     public void EnsureSectionsEditable()
     {
+        EnsureNotPast("satış bölümü değişikliği");
+
         if (Status != EventStatus.Draft)
             throw new InvalidEventStatusException(Status, "satış bölümü değişikliği");
     }
 
-    /// <summary>Etkinliği iptal eder. Zaten iptal edilmişse tekrar iptal edilemez.</summary>
+    /// <summary>Etkinliği iptal eder. Zaten iptal edilmişse veya tarihi geçmişse iptal edilemez.</summary>
     public void Cancel()
     {
+        // Olmuş bitmiş bir etkinliği iptal etmek anlamsız
+        EnsureNotPast("iptal");
+
         if (Status == EventStatus.Cancelled)
             throw new InvalidEventStatusException(Status, "iptal");
 

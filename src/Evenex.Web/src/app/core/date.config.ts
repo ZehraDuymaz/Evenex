@@ -24,3 +24,12 @@ export const APP_DATE_FORMAT = 'd MMM y, HH:mm';
 export function toUtcIso(date: string, time: string): string {
   return new Date(`${date}T${time}:00${APP_TIMEZONE_ISO}`).toISOString();
 }
+
+/**
+ * Verilen UTC ISO tarih geçmişte mi? Backend'deki Event.IsPast ile aynı kural:
+ * tarihi geçmiş etkinlik salt okunur (yayınlanamaz, iptal edilemez, bölümleri değiştirilemez).
+ * now parametresi testlerde "şu an"ı sabitlemek için; normalde verilmez.
+ */
+export function isPast(isoDate: string, now: Date = new Date()): boolean {
+  return new Date(isoDate).getTime() < now.getTime();
+}

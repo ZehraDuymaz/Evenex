@@ -69,6 +69,9 @@ public class EventService
 
         var existingEvent = await GetEventAsync(id);
 
+        // Tarihi geçmiş etkinlik salt okunur; yeni bir tarih vererek "canlandırılamaz" (409 Conflict)
+        existingEvent.EnsureNotPast("güncelleme");
+
         // İptal edilmiş etkinlik artık düzenlenemez (409 Conflict)
         if (existingEvent.Status == EventStatus.Cancelled)
             throw new InvalidEventStatusException(existingEvent.Status, "güncelleme");

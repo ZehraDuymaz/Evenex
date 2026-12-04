@@ -31,14 +31,18 @@
         <div class="list-card-footer">
           <!-- Durum rozetinin rengi duruma göre değişir: badge-Draft / badge-Published / badge-Cancelled -->
           <span class="badge" [class]="'badge-' + event.status">{{ statusLabel(event.status) }}</span>
+          @if (isPastEvent(event)) {
+            <span class="badge">Geçmiş</span>
+          }
           <div class="card-actions">
             <!-- Satış bölümleri (fiyat/kontenjan); yayınlamadan önce en az bir bölüm eklenmeli -->
             <a class="link-primary" [routerLink]="['/admin/events', event.id, 'sections']">Bölümler</a>
-            <!-- Sadece izin verilen eylemlerin butonu görünür (kurallar backend'deki Event.Publish/Cancel ile aynı) -->
-            @if (event.status === 'Draft') {
+            <!-- Sadece izin verilen eylemlerin butonu görünür (kurallar backend'deki Event.Publish/Cancel ile aynı;
+                 tarihi geçmiş etkinlikte ikisi de yok) -->
+            @if (event.status === 'Draft' && !isPastEvent(event)) {
               <button class="link-primary" (click)="publishEvent(event)" [disabled]="changingStatusId() === event.id">Yayınla</button>
             }
-            @if (event.status !== 'Cancelled') {
+            @if (event.status !== 'Cancelled' && !isPastEvent(event)) {
               <button class="link-danger" (click)="cancelEvent(event)" [disabled]="changingStatusId() === event.id">İptal et</button>
             }
             <button class="link-danger" (click)="deleteEvent(event)" [disabled]="deletingId() === event.id">
