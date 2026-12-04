@@ -16,6 +16,7 @@ public class AppDbContext : DbContext
     public DbSet<Discount> Discounts { get; set; }
     public DbSet<Event> Events { get; set; }
     public DbSet<EventSection> EventSections { get; set; }
+    public DbSet<OrganizerApplication> OrganizerApplications { get; set; }
     public DbSet<Order> Orders { get; set; }
     public DbSet<Reservation> Reservations { get; set; }
     public DbSet<Seat> Seats { get; set; }
@@ -67,6 +68,17 @@ public class AppDbContext : DbContext
             .HasIndex(es => new { es.EventId, es.SectionId })
             .IsUnique()
             .HasFilter("[IsDeleted] = 0");
+
+        // Başvuru durumu da Event.Status gibi isim olarak saklanır ("Pending")
+        modelBuilder.Entity<OrganizerApplication>().Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+
+        // Bir kullanıcının aynı anda en fazla BİR bekleyen başvurusu olabilir. Servis de kontrol ediyor; bu index
+        // aynı anda gelen iki isteğe karşı veritabanı seviyesinde son güvence. Filtre sayesinde sonuçlanmış
+        // (Approved/Rejected) eski başvurular sayılmaz, reddedilen kullanıcı yeniden başvurabilir.
+        modelBuilder.Entity<OrganizerApplication>()
+            .HasIndex(a => a.UserId)
+            .IsUnique()
+            .HasFilter("[Status] = 'Pending' AND [IsDeleted] = 0");
 
         // Para alanları: toplam 18 basamak, virgülden sonra 2 basamak (örn. 1234567890123456.78).
         // Belirtilmezse EF uyarı veriyor ve büyük değerler sessizce kırpılabiliyor.

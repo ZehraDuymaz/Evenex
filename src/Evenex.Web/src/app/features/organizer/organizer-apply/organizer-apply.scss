@@ -1,0 +1,25 @@
+.list-alert {
+  margin-bottom: 1.5rem;
+}
+
+.list-alert a {
+  color: var(--color-primary);
+  margin-left: 0.25rem;
+}
+
+// Form kartı: alanlar alt alta, buton sağda
+.apply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 640px;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}

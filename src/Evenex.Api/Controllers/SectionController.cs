@@ -1,5 +1,6 @@
 using Evenex.Common.Hashing;
 using Evenex.Application.VenueSections;
+using Evenex.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,7 +26,9 @@ public class SectionController : ControllerBase
     public async Task<IActionResult> GetSectionsByVenue ([HashId] int venueId)
         => Ok(await _sectionService.GetSectionsByVenueAsync(venueId));
 
-    [Authorize]
+    // Yazma işlemleri sadece Organizer ve Admin'e açık (okuma herkese açık). Normal kullanıcı 403 Forbidden alır;
+    // organizatör olmak için başvuru yapması gerekir (OrganizerApplicationController).
+    [Authorize(Roles = RoleNames.OrganizerOrAdmin)]
     [HttpPost]
     public async Task<IActionResult> CreateNewSection ([FromBody] CreateSectionDto dto)
     {

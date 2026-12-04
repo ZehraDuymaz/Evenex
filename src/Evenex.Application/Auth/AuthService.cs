@@ -1,3 +1,4 @@
+using Evenex.Application.Abstractions;
 using Evenex.Domain.Entities;
 using Evenex.Domain.Enums;
 using Evenex.Domain.Repositories;
@@ -14,18 +15,21 @@ public class AuthService
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICurrentUserService _currentUser;
 
     public AuthService(
         IUserRepository userRepo,
         IPasswordHasher passwordHasher,
         IJwtTokenGenerator jwtTokenGenerator,
-        IUnitOfWork unitOfWork
+        IUnitOfWork unitOfWork,
+        ICurrentUserService currentUser
     )
     {
         _userRepo = userRepo;
         _passwordHasher = passwordHasher;
         _jwtTokenGenerator = jwtTokenGenerator;
         _unitOfWork = unitOfWork;
+        _currentUser = currentUser;
     }
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
@@ -76,5 +80,19 @@ public class AuthService
 
         var token = _jwtTokenGenerator.GenerateToken(user);
         return new AuthResponse(token, user.Email, user.Role.ToString());
-    }  
+    }
+
+    /// <summary>
+    /// Giriş yapmış kullanıcıya, veritabanındaki GÜNCEL bilgileriyle yeni bir token verir.
+    /// Neden lazım: rol token'ın içine yazılı. Başvurusu onaylanan kullanıcının elindeki eski token hâlâ
+    /// "User" diyor; çıkış-giriş yapmadan yeni rolünü (Organizer) alabilsin diye frontend bunu çağırır.
+    /// </summary>
+    public async Task<AuthResponse> RefreshAsync()
+    {
+        var user = await _userRepo.GetByIdAsync(_currentUser.Id)
+                   ?? throw new UnauthorizedAccessException("Kullanıcı bulunamadı, lütfen tekrar giriş yapın.");
+
+        var token = _jwtTokenGenerator.GenerateToken(user);
+        return new AuthResponse(token, user.Email, user.Role.ToString());
+    }
 }

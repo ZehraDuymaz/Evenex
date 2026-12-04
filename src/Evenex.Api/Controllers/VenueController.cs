@@ -1,5 +1,6 @@
 using Evenex.Common.Hashing;
 using Evenex.Application.Venues;
+using Evenex.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,7 +28,9 @@ public class VenueController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetVenueById ([HashId] int id) => Ok(await _venueService.GetByIdAsync(id));
 
-    [Authorize]
+    // Yazma işlemleri sadece Organizer ve Admin'e açık (okuma herkese açık). Normal kullanıcı 403 Forbidden alır;
+    // organizatör olmak için başvuru yapması gerekir (OrganizerApplicationController).
+    [Authorize(Roles = RoleNames.OrganizerOrAdmin)]
     [HttpPost]
     public async Task<IActionResult> CreateNewVenue ([FromBody] CreateVenueDto dto)
     {
@@ -38,12 +41,12 @@ public class VenueController : ControllerBase
         return CreatedAtAction(nameof(GetVenueById), new { id = created.HashedId }, created);
     }
 
-    [Authorize]
+    [Authorize(Roles = RoleNames.OrganizerOrAdmin)]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateVenue ([HashId] int id, [FromBody] UpdateVenueDto dto)
         => Ok(await _venueService.UpdateAsync(id, dto));
 
-    [Authorize]
+    [Authorize(Roles = RoleNames.OrganizerOrAdmin)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteVenue ([HashId] int id)
     {

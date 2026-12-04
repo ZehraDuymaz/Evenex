@@ -12,4 +12,14 @@ public class User : BaseEntity
     // Şifrenin kendisi ASLA saklanmaz, sadece BCrypt ile hash'lenmiş hali tutulur
     public string PasswordHash { get; set; } = default!;
     public UserRole Role { get; set; }
+
+    /// <summary>
+    /// Kullanıcıyı organizatör yapar (başvurusu onaylanınca). Admin zaten her şeyi yapabildiği için
+    /// Admin'in rolü düşürülmez; sadece normal kullanıcı yükseltilir.
+    /// </summary>
+    public void PromoteToOrganizer()
+    {
+        if (Role == UserRole.User)
+            Role = UserRole.Organizer;
+    }
 }

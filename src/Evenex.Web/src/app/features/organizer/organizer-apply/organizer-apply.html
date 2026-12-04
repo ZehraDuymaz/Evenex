@@ -1,0 +1,54 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Organizatör Ol</h2>
+    <p class="page-subtitle">Mekan ve etkinlik oluşturabilmek için organizatör başvurusu yapın. Başvurunuz bir yönetici tarafından incelenir.</p>
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger list-alert">{{ errorMessage() }}</div>
+}
+
+@if (isLoading()) {
+  <div class="state-message">Yükleniyor...</div>
+} @else if (auth.canManageEvents()) {
+  <!-- Zaten organizatör (ya da onay sonrası token yenilendi) -->
+  <div class="alert alert-success list-alert">
+    Organizatör yetkiniz var. Artık mekan ve etkinlik oluşturabilirsiniz.
+    <a routerLink="/admin/venues">Mekanlara git</a>
+  </div>
+} @else if (application()?.status === 'Pending') {
+  <div class="alert alert-info list-alert">
+    <strong>Başvurunuz inceleniyor.</strong>
+    {{ application()!.createdDate | date }} tarihinde gönderdiniz. Sonuçlanınca bu sayfada görebilirsiniz.
+  </div>
+  <article class="list-card">
+    <h3 class="list-card-title">{{ application()!.organizationName }}</h3>
+    <p class="list-card-meta">{{ application()!.phoneNumber }}</p>
+    <p class="list-card-meta">{{ application()!.description }}</p>
+  </article>
+} @else if (application()?.status === 'Approved') {
+  <!-- Onaylandı ama token yenilemesi henüz bitmedi (birkaç milisaniye) -->
+  <div class="state-message">Başvurunuz onaylandı, yetkileriniz güncelleniyor...</div>
+} @else {
+  @if (application()?.status === 'Rejected') {
+    <div class="alert alert-danger list-alert">
+      <strong>Önceki başvurunuz reddedildi.</strong> Sebep: {{ application()!.reviewNote }}
+      <br />Bilgilerinizi düzeltip yeniden başvurabilirsiniz.
+    </div>
+  }
+
+  <form class="apply-form" [formGroup]="applyForm" (ngSubmit)="submit()" novalidate>
+    <app-ui-input label="Organizasyon / Firma Adı" formControlName="organizationName"
+      [error]="fieldError('organizationName')"></app-ui-input>
+    <app-ui-input label="Telefon" type="tel" formControlName="phoneNumber" placeholder="0555 123 45 67"
+      [error]="fieldError('phoneNumber')"></app-ui-input>
+    <app-ui-input label="Ne tür etkinlikler düzenliyorsunuz?" formControlName="description"
+      [error]="fieldError('description')"></app-ui-input>
+    <div class="form-actions">
+      <app-ui-button variant="primary" type="submit" [class.disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Gönderiliyor...' : 'Başvuruyu Gönder' }}
+      </app-ui-button>
+    </div>
+  </form>
+}

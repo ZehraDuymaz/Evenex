@@ -1,0 +1,51 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Organizatör Başvuruları</h2>
+    <p class="page-subtitle">Başvuruları inceleyin; onaylanan kullanıcılar mekan ve etkinlik oluşturabilir.</p>
+  </div>
+</div>
+
+<!-- Durum filtreleri: tıklanan sekme aktif olur ve liste o duruma göre yeniden yüklenir -->
+<div class="filter-tabs">
+  @for (filter of filters; track filter.label) {
+    <button class="filter-tab" [class.active]="activeFilter() === filter.value" (click)="selectFilter(filter.value)">
+      {{ filter.label }}
+    </button>
+  }
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger list-alert">{{ errorMessage() }}</div>
+}
+
+@if (isLoading()) {
+  <div class="state-message">Başvurular yükleniyor...</div>
+} @else if (applications().length === 0) {
+  <div class="state-message">Bu filtrede başvuru yok.</div>
+} @else {
+  <div class="row-list">
+    @for (application of applications(); track application.id) {
+      <article class="list-card">
+        <div class="list-card-body">
+          <h3 class="list-card-title">{{ application.organizationName }}</h3>
+          <p class="list-card-meta">{{ application.userEmail }} · {{ application.phoneNumber }}</p>
+          <p class="list-card-meta">{{ application.description }}</p>
+          <p class="list-card-meta">Başvuru: {{ application.createdDate | date }}</p>
+          @if (application.reviewNote) {
+            <p class="list-card-meta">Red sebebi: {{ application.reviewNote }}</p>
+          }
+        </div>
+        <div class="list-card-footer">
+          <span class="badge" [class]="'badge-' + application.status">{{ statusLabel(application.status) }}</span>
+          <!-- Sadece bekleyen başvuruya karar verilebilir (backend'de de aynı kural) -->
+          @if (application.status === 'Pending') {
+            <div class="card-actions">
+              <button class="link-primary" (click)="approve(application)" [disabled]="busyId() === application.id">Onayla</button>
+              <button class="link-danger" (click)="reject(application)" [disabled]="busyId() === application.id">Reddet</button>
+            </div>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}
