@@ -14,6 +14,8 @@
   --color-danger: #dc2626;
   --color-danger-bg: #fef2f2;
   --color-info-bg: #eff6ff;
+  --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
 }
 
 :root.dark {
@@ -31,6 +33,8 @@
   --color-danger: #f87171;
   --color-danger-bg: #2a0a0a;
   --color-info-bg: #0b1a33;
+  --color-success: #4ade80;
+  --color-success-bg: #052e16;
 }
 
 /* Reset and Base Styles */
@@ -180,6 +184,17 @@ h6 {
   color: var(--color-primary);
 }
 
+/* Başvuru durum rozetleri (başvurular sayfası): onaylanan yeşil, reddedilen kırmızı, bekleyen gri (varsayılan) */
+.badge-Approved {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.badge-Rejected {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
 .badge-Cancelled {
   background: var(--color-danger-bg);
   color: var(--color-danger);
@@ -284,4 +299,11 @@ app-ui-button.disabled {
 .link-danger {
   white-space: nowrap;
   text-decoration: none;
+}
+
+/* Başarı kutusu (örn. "başvurunuz onaylandı") */
+.alert-success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success);
+  color: var(--color-text);
 }

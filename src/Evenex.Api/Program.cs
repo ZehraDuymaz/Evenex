@@ -17,6 +17,8 @@ using Evenex.Api.Middleware;
 using Evenex.Api.ModelBinding;
 using Evenex.Infrastructure.Interceptors;
 using Evenex.Common.Hashing;
+using Evenex.Application.OrganizerApplications;
+using Evenex.Infrastructure.Seeding;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +61,7 @@ builder.Services.AddScoped<IVenueRepository, VenueRepository>();
 builder.Services.AddScoped<ISectionRepository, SectionRepository>();
 builder.Services.AddScoped<IEventSectionRepository, EventSectionRepository>();
 builder.Services.AddScoped<IDiscountRepository, DiscountRepository>();
+builder.Services.AddScoped<IOrganizerApplicationRepository, OrganizerApplicationRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -67,6 +70,7 @@ builder.Services.AddScoped<EventService>();
 builder.Services.AddScoped<VenueService>();
 builder.Services.AddScoped<SectionService>();
 builder.Services.AddScoped<EventSectionService>();
+builder.Services.AddScoped<OrganizerApplicationService>();
 
 // Yakalanmayan exception'ları doğru HTTP koduna çeviren handler (bkz. Middleware/GlobalExceptionHandler.cs)
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -123,6 +127,9 @@ builder.Services.AddOpenApi(options =>
 });
 
 var app = builder.Build();
+
+// İlk Admin'i oluştur (ayarlarda Admin:Email / Admin:Password varsa). Bkz. Infrastructure/Seeding/AdminSeeder.cs
+await AdminSeeder.SeedAdminAsync(app.Services);
 
 // Middleware sırası önemli: istek bunlardan yukarıdan aşağıya geçer.
 // Exception handler en başta olmalı ki altındaki her şeyin hatasını yakalayabilsin.

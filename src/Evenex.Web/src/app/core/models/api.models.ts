@@ -11,10 +11,13 @@ export interface LoginRequest {
 
 export type RegisterRequest = LoginRequest;
 
+// Backend'deki UserRole enum'ı. Herkes 'User' olarak kayıt olur; başvurusu onaylanan 'Organizer' olur.
+export type UserRole = 'User' | 'Organizer' | 'Admin';
+
 export interface AuthResponse {
   token: string;
   email: string;
-  role: string;
+  role: UserRole;
 }
 
 // ---------- Venue (Mekan) ----------
@@ -92,3 +95,25 @@ export interface CreateEventSectionRequest {
 
 // Etkinlik ve bölüm sonradan değiştirilemez; sadece fiyat ve kontenjan güncellenir
 export type UpdateEventSectionRequest = Pick<CreateEventSectionRequest, 'basePrice' | 'capacity'>;
+
+// ---------- Organizatör başvurusu ----------
+export type ApplicationStatus = 'Pending' | 'Approved' | 'Rejected';
+
+export interface OrganizerApplicationResponse {
+  id: string;
+  userEmail: string;
+  organizationName: string;
+  phoneNumber: string;
+  description: string;
+  status: ApplicationStatus;
+  createdDate: string;
+  reviewedDate: string | null;
+  reviewNote: string | null; // reddedildiyse sebebi
+}
+
+// Başvuran kişi token'dan bulunuyor, o yüzden formda kullanıcı bilgisi yok
+export interface CreateOrganizerApplicationRequest {
+  organizationName: string;
+  phoneNumber: string;
+  description: string;
+}

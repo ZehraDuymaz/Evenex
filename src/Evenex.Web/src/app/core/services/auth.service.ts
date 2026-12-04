@@ -4,7 +4,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { API_URL } from '../api.config';
-import { AuthResponse, LoginRequest, RegisterRequest } from '../models/api.models';
+import { AuthResponse, LoginRequest, RegisterRequest, UserRole } from '../models/api.models';
 
 /**
  * Giriş / kayıt / çıkış işlemleri ve oturumdaki kullanıcının bilgisi.
@@ -30,6 +30,18 @@ export class AuthService {
   /** computed: user değiştikçe kendiliğinden yeniden hesaplanan türetilmiş signal */
   readonly isLoggedIn = computed(() => this.currentUser() !== null);
 
+  /** Kullanıcının rolü (giriş yapılmamışsa null). Token'ın içinden geliyor, login cevabında da var. */
+  readonly role = computed<UserRole | null>(() => this.currentUser()?.role ?? null);
+  /** Mekan/etkinlik yönetebilir mi? (backend'deki RoleNames.OrganizerOrAdmin ile aynı kural) */
+  readonly canManageEvents = computed(() => this.hasRole('Organizer', 'Admin'));
+  readonly isAdmin = computed(() => this.role() === 'Admin');
+
+  /** Kullanıcının rolü verilenlerden biri mi? Guard ve menü bunu kullanıyor. */
+  hasRole(...roles: UserRole[]): boolean {
+    const role = this.role();
+    return role !== null && roles.includes(role);
+  }
+
   /** Interceptor her isteğe eklemek için buradan okur */
   get token(): string | null {
     return this.currentUser()?.token ?? null;
@@ -46,6 +58,16 @@ export class AuthService {
     // Backend kayıt sonrası direkt token döndüğü için kullanıcı ayrıca login olmak zorunda kalmıyor
     return this.http
       .post<AuthResponse>(`${API_URL}/auth/register`, request)
+      .pipe(tap((response) => this.saveSession(response)));
+  }
+
+  /**
+   * Güncel rolle yeni token alır. Rol token'ın içinde yazılı olduğu için, başvurusu onaylanan kullanıcının
+   * elindeki eski token hâlâ 'User' diyor; çıkış-giriş yapmadan yeni rolünü bununla alıyor.
+   */
+  refresh(): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${API_URL}/auth/refresh`, null)
       .pipe(tap((response) => this.saveSession(response)));
   }
 

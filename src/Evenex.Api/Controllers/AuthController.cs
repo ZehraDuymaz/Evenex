@@ -42,6 +42,11 @@ public class AuthController : ControllerBase
         }
     }
     
+    // Güncel rolle yeni token (örn. organizatör başvurusu onaylandıktan sonra). Kullanıcı token'dan bulunur.
+    [Authorize]
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh() => Ok(await _authservice.RefreshAsync());
+
     // JWT'nin çalıştığını hızlıca test etmek için. [Authorize] olduğu için token olmadan 401 döner.
     [Authorize]
     [HttpGet("secret")]

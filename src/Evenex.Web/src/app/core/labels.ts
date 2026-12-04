@@ -1,4 +1,4 @@
-import { EventStatus, SectionType } from './models/api.models';
+import { ApplicationStatus, EventStatus, SectionType } from './models/api.models';
 
 // Backend'den gelen kodların (enum isimlerinin) ekranda görünecek Türkçe karşılıkları.
 // Birden fazla sayfa kullandığı için tek yerde duruyor.
@@ -14,4 +14,10 @@ export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
 export const SECTION_TYPE_LABELS: Record<SectionType, string> = {
   Seated: 'Koltuklu',
   Standing: 'Ayakta'
+};
+
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  Pending: 'İnceleniyor',
+  Approved: 'Onaylandı',
+  Rejected: 'Reddedildi'
 };

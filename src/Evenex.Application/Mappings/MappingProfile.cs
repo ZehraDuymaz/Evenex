@@ -1,3 +1,4 @@
+using Evenex.Application.OrganizerApplications;
 using AutoMapper;
 using Evenex.Application.Events;
 using Evenex.Application.EventSections;
@@ -37,6 +38,9 @@ public class MappingProfile : Profile
         CreateMap<Event, EventResponseDto>();
         CreateMap<Section, SectionResponseDto>();
         CreateMap<EventSection, EventSectionResponseDto>();
+        // UserEmail <- User.Email: AutoMapper isimden anlıyor (flattening), ForMember gerekmiyor.
+        // Başvuru entity'si sadece factory (Create) ile oluşturulduğu için ters yönde (DTO -> entity) map yok.
+        CreateMap<OrganizerApplication, OrganizerApplicationResponseDto>();
 
         // ---------- Request DTO -> Entity (dışarıdan veritabanına) ----------
         // MemberList.Source: "DTO'daki her alan bir yere gitmeli" kontrolü yapılır.
