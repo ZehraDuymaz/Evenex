@@ -48,7 +48,7 @@ public class EventStatusTests
     {
         var ev = NewDraftEvent(DateTime.UtcNow.AddDays(-1));
 
-        Assert.Throws<InvalidEventStatusException>(() => ev.Publish(activeSectionCount: 1));
+        Assert.Throws<PastEventException>(() => ev.Publish(activeSectionCount: 1));
         Assert.Equal(EventStatus.Draft, ev.Status); // hata olunca durum değişmemeli
     }
 
@@ -98,5 +98,32 @@ public class EventStatusTests
 
         Assert.Throws<InvalidEventStatusException>(() => ev.Publish(activeSectionCount: 1));
         Assert.Throws<InvalidEventStatusException>(() => ev.Cancel());
+    }
+
+    // ---------- Geçmiş etkinlik salt okunur ----------
+
+    [Fact]
+    public void PastDraft_SectionsNotEditable()
+    {
+        // Hata buydu: hiç yayınlanmamış (Taslak kalmış) geçmiş bir etkinliğin kontenjanı değiştirilebiliyordu
+        var pastDraft = NewDraftEvent(DateTime.UtcNow.AddDays(-1));
+
+        Assert.Throws<PastEventException>(() => pastDraft.EnsureSectionsEditable());
+    }
+
+    [Fact]
+    public void PastEvent_CannotBeCancelled()
+    {
+        var past = NewDraftEvent(DateTime.UtcNow.AddDays(-1));
+
+        Assert.Throws<PastEventException>(() => past.Cancel());
+        Assert.Equal(EventStatus.Draft, past.Status);
+    }
+
+    [Fact]
+    public void IsPast_DependsOnEventDate()
+    {
+        Assert.True(NewDraftEvent(DateTime.UtcNow.AddMinutes(-1)).IsPast);
+        Assert.False(NewDraftEvent(DateTime.UtcNow.AddMinutes(1)).IsPast);
     }
 }

@@ -49,6 +49,21 @@ public class CurrentUserService : ICurrentUserService
         _httpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated ?? false;
 
     // Bağlantının geldiği IP. HTTP isteği dışında (örn. testte) HttpContext yoksa "unknown".
-    public string IpAddress =>
-        _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    // Hem IPv4 ("85.34.12.7") hem IPv6 ("2a02:4e0::1") gelebilir, ikisi de geçerli ve kolon (nvarchar) ikisini de alır.
+    // Yerelde "127.0.0.1" ve "::1" ikisi de "bu bilgisayar" demek (IPv4 ve IPv6 loopback).
+    public string IpAddress
+    {
+        get
+        {
+            var ip = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress;
+            if (ip is null) return "unknown";
+
+            // Sunucu IPv6 dinlerken IPv4 bir istemci "::ffff:85.34.12.7" gibi IPv6 kılığında görünebilir.
+            // Aynı kişi iki farklı yazımla kaydedilmesin diye bunu düz IPv4'e çeviriyoruz: "85.34.12.7".
+            if (ip.IsIPv4MappedToIPv6)
+                ip = ip.MapToIPv4();
+
+            return ip.ToString();
+        }
+    }
 }

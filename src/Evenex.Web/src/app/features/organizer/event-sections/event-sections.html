@@ -26,7 +26,12 @@
 @if (isLoading()) {
   <div class="state-message">Bölümler yükleniyor...</div>
 } @else if (event(); as ev) {
-  @if (!isEditable()) {
+  @if (isPastEvent()) {
+    <!-- Olmuş bitmiş etkinlik "tarih" oldu: durumu ne olursa olsun değiştirilemez -->
+    <div class="alert alert-info list-alert">
+      Bu etkinliğin tarihi geçti. Satış bölümleri değiştirilemez.
+    </div>
+  } @else if (!isEditable()) {
     <!-- Yayındaki/iptal edilmiş etkinlikte fiyat değişirse önceden bilet alanlara haksızlık olur; bu yüzden kilitli -->
     <div class="alert alert-info list-alert">
       Bu etkinlik artık taslak değil ({{ statusLabel() }}). Satış bölümleri değiştirilemez.

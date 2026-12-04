@@ -12,6 +12,7 @@ import { EventSectionService } from '../../../core/services/event-section.servic
 import { EventResponse, EventSectionResponse, SectionResponse } from '../../../core/models/api.models';
 import { EVENT_STATUS_LABELS, SECTION_TYPE_LABELS } from '../../../core/labels';
 import { getErrorMessage } from '../../../core/utils/api-error';
+import { isPast } from '../../../core/date.config';
 
 // Fiyat 0 veya daha büyük, kontenjan en az 1 tam sayı olmalı (backend'deki EventSection.Validate ile aynı kural).
 // Backend de kontrol ediyor; burada kontrol etmemizin sebebi kullanıcıya anında, istek atmadan hata göstermek.
@@ -67,9 +68,15 @@ export class EventSections implements OnInit {
     capacity: ['', CAPACITY_VALIDATORS]
   });
 
-  // Sadece Taslak etkinliğin bölümleri değiştirilebilir. Butonları/formu buna göre gösteriyoruz,
-  // böylece kullanıcı backend'in 409 hatasıyla karşılaşmadan neyin mümkün olduğunu görüyor.
-  readonly isEditable = computed(() => this.event()?.status === 'Draft');
+  // Tarihi geçmiş etkinlik salt okunur (backend'de Event.IsPast ile aynı kural)
+  readonly isPastEvent = computed(() => {
+    const event = this.event();
+    return event ? isPast(event.eventDate) : false;
+  });
+
+  // Sadece Taslak VE tarihi geçmemiş etkinliğin bölümleri değiştirilebilir. Butonları/formu buna göre
+  // gösteriyoruz, böylece kullanıcı backend'in 409 hatasıyla karşılaşmadan neyin mümkün olduğunu görüyor.
+  readonly isEditable = computed(() => this.event()?.status === 'Draft' && !this.isPastEvent());
 
   // Bölüm id -> bölüm sözlüğü: satış bölümü sadece sectionId taşıyor, adını buradan buluyoruz
   private readonly sectionsById = computed(
