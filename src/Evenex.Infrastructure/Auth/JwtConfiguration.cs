@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,10 +16,11 @@ public static class JwtConfigurations
     )
     {
         // RS256 (asimetrik) imzalama: token private key ile imzalanır, public key ile doğrulanır.
-        // DİKKAT: Anahtar her uygulama başlangıcında yeniden üretiliyor. Yani API yeniden
-        // başlatılınca önceki tüm tokenlar geçersiz olur ve tekrar login olmak gerekir.
-        // Production'a geçmeden önce anahtar bir dosyadan / secret store'dan okunmalı.
-        var rsa = RSA.Create(2048);
+        // Anahtar ayarlardan okunuyor (bkz. JwtSigningKey), yani her açılışta aynı: API yeniden başlasa da
+        // daha önce verilmiş token'lar süreleri dolana kadar geçerli kalır.
+        using var rsa = JwtSigningKey.Load(configuration);
+        // ExportParameters(false) = sadece public kısım, (true) = private kısım da dahil.
+        // Değerler kopyalandığı için rsa nesnesi metot bitince kapatılabilir (using).
         var publicKey = new RsaSecurityKey(rsa.ExportParameters(false));
         var privateKey = new RsaSecurityKey(rsa.ExportParameters(true));
 
