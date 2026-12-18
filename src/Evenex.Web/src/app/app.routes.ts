@@ -10,6 +10,7 @@ import { Settings } from './features/organizer/settings/settings';
 
 import { CreateVenue } from './features/organizer/create-venue/create-venue';
 import { CreateEvent } from './features/organizer/create-event/create-event';
+import { EditEvent } from './features/organizer/edit-event/edit-event';
 import { VenueSections } from './features/organizer/venue-sections/venue-sections';
 import { EventSections } from './features/organizer/event-sections/event-sections';
 import { Home } from './features/attendee/home/home';
@@ -51,6 +52,7 @@ export const routes: Routes = [
       { path: 'events', component: Events, canActivate: organizerOnly },
       { path: 'events/create', component: CreateEvent, canActivate: organizerOnly },
       { path: 'events/:id/sections', component: EventSections, canActivate: organizerOnly },
+      { path: 'events/:id/edit', component: EditEvent, canActivate: organizerOnly },
       { path: 'apply', component: OrganizerApply },
       { path: 'applications', component: Applications, canActivate: adminOnly },
       { path: 'settings', component: Settings },
