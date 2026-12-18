@@ -42,6 +42,10 @@
             <a class="link-primary" [routerLink]="['/events', event.id]">Görüntüle</a>
             <!-- Satış bölümleri (fiyat/kontenjan); yayınlamadan önce en az bir bölüm eklenmeli -->
             <a class="link-primary" [routerLink]="['/admin/events', event.id, 'sections']">Bölümler</a>
+            <!-- Düzenle: iptal edilmiş veya tarihi geçmiş etkinlik değiştirilemez (backend 409 döner) -->
+            @if (event.status !== 'Cancelled' && !isPastEvent(event)) {
+              <a class="link-primary" [routerLink]="['/admin/events', event.id, 'edit']">Düzenle</a>
+            }
             <!-- Sadece izin verilen eylemlerin butonu görünür (kurallar backend'deki Event.Publish/Cancel ile aynı;
                  tarihi geçmiş etkinlikte ikisi de yok) -->
             @if (event.status === 'Draft' && !isPastEvent(event)) {

@@ -1,0 +1,49 @@
+<div class="create-event-container">
+  <div class="header">
+    <div class="header-left">
+      <h2 class="title">Etkinliği Düzenle</h2>
+      @if (event(); as ev) {
+        <p class="subtitle">Mekan: {{ ev.venueName }} (sonradan değiştirilemez)</p>
+      }
+    </div>
+    <div class="header-right">
+      <app-ui-button variant="default" [routerLink]="['/admin/events']">Vazgeç</app-ui-button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  @if (isLoading()) {
+    <div class="state-message">Etkinlik yükleniyor...</div>
+  } @else if (isEditable()) {
+    <form [formGroup]="eventForm" (ngSubmit)="onSubmit()" class="event-form" novalidate>
+      <div class="form-section">
+        <h3>Etkinlik Detayları</h3>
+        <div class="form-grid">
+          <app-ui-input label="Etkinlik Adı" formControlName="title" [error]="fieldError('title')"></app-ui-input>
+          <app-ui-input label="Açıklama" formControlName="description" [error]="fieldError('description')"></app-ui-input>
+          <app-ui-input label="Kapak Görseli Adresi" type="url" formControlName="imageUrl" placeholder="https://..."
+            hint="İsteğe bağlı: görselin internet adresi" [error]="imageUrlError()"></app-ui-input>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Tarih ve Zaman</h3>
+        <div class="form-grid">
+          <app-ui-input label="Etkinlik Tarihi" type="date" formControlName="date" [error]="fieldError('date')"></app-ui-input>
+          <app-ui-input label="Etkinlik Saati" type="time" formControlName="time" [error]="fieldError('time')"></app-ui-input>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <app-ui-button variant="primary" type="submit" [class.disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet' }}
+        </app-ui-button>
+      </div>
+    </form>
+  } @else if (event()) {
+    <div class="alert alert-info">İptal edilmiş veya tarihi geçmiş etkinlikler düzenlenemez.</div>
+  }
+</div>

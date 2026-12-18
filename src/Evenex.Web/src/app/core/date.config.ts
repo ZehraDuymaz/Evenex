@@ -33,3 +33,14 @@ export function toUtcIso(date: string, time: string): string {
 export function isPast(isoDate: string, now: Date = new Date()): boolean {
   return new Date(isoDate).getTime() < now.getTime();
 }
+
+/**
+ * toUtcIso'nun tersi: API'den gelen UTC tarihi, formdaki ayrı tarih ve saat alanlarına böler.
+ * "2026-12-12T17:00:00Z" -> { date: "2026-12-12", time: "20:00" }
+ * Yöntem: 3 saat ekleyip (Türkiye = UTC+3) çıkan metni kesiyoruz. new Date(...).getHours() kullanmıyoruz,
+ * çünkü o, kullanıcının bilgisayarının saat dilimine göre değişirdi.
+ */
+export function fromUtcIso(isoDate: string): { date: string; time: string } {
+  const turkeyTime = new Date(new Date(isoDate).getTime() + 3 * 60 * 60 * 1000).toISOString();
+  return { date: turkeyTime.slice(0, 10), time: turkeyTime.slice(11, 16) };
+}
