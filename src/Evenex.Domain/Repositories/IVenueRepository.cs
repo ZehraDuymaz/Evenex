@@ -9,4 +9,6 @@ namespace Evenex.Domain.Repositories;
 /// </summary>
 public interface IVenueRepository : IRepository<Venue>
 {
+    // Bir organizatörün mekânları; organizerId null ise hepsi (Admin)
+    Task<IEnumerable<Venue>> GetManagedAsync(int? organizerId);
 }

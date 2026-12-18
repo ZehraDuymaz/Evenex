@@ -40,6 +40,7 @@
     <div class="alert alert-info list-alert">
       Bu etkinliğin mekanında henüz bölüm yok.
       <a [routerLink]="['/admin/venues', ev.venueId, 'sections']">Önce mekana bölüm ekleyin.</a>
+      Mekan size ait değilse bölümleri sadece mekanın sahibi ekleyebilir.
     </div>
   } @else if (availableOptions().length === 0) {
     <div class="alert alert-info list-alert">Mekanın tüm bölümleri bu etkinliğe eklendi.</div>

@@ -1,11 +1,10 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable } from 'rxjs';
 import { UiButton } from '../../../shared/components/ui-button/ui-button';
 import { EventService } from '../../../core/services/event.service';
-import { VenueService } from '../../../core/services/venue.service';
-import { EventResponse, EventStatus, VenueResponse } from '../../../core/models/api.models';
+import { EventResponse, EventStatus } from '../../../core/models/api.models';
 import { getErrorMessage } from '../../../core/utils/api-error';
 import { EVENT_STATUS_LABELS } from '../../../core/labels';
 import { isPast } from '../../../core/date.config';
@@ -18,30 +17,20 @@ import { isPast } from '../../../core/date.config';
 })
 export class Events implements OnInit {
   private readonly eventService = inject(EventService);
-  private readonly venueService = inject(VenueService);
 
   readonly events = signal<EventResponse[]>([]);
-  private readonly venues = signal<VenueResponse[]>([]);
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
   readonly deletingId = signal<string | null>(null);
   // Yayınla / iptal et isteği süren etkinlik (butonu kilitlemek için)
   readonly changingStatusId = signal<string | null>(null);
 
-  // Etkinlik sadece venueId taşıyor ("wk1JaEWX"). Ekranda mekân adını göstermek için
-  // id -> ad sözlüğü (Map) oluşturuyoruz; her etkinlik için listeyi tek tek aramaktan hızlı.
-  private readonly venueNames = computed(
-    () => new Map(this.venues().map((venue) => [venue.id, venue.name]))
-  );
-
   ngOnInit(): void {
-    // forkJoin: iki isteği AYNI ANDA gönderir, ikisi de bitince tek seferde sonucu verir
-    // (JavaScript'teki Promise.all gibi)
-    forkJoin({ events: this.eventService.getAll(), venues: this.venueService.getAll() }).subscribe({
-      next: ({ events, venues }) => {
+    // Sadece kendi etkinliklerimiz (Admin'de hepsi). Mekân adı cevabın içinde geldiği için ayrıca mekân çekmiyoruz.
+    this.eventService.getMine().subscribe({
+      next: (events) => {
         // En yakın tarihli etkinlik en üstte
         this.events.set([...events].sort((a, b) => a.eventDate.localeCompare(b.eventDate)));
-        this.venues.set(venues);
         this.isLoading.set(false);
       },
       error: (error) => {
@@ -49,10 +38,6 @@ export class Events implements OnInit {
         this.isLoading.set(false);
       }
     });
-  }
-
-  venueName(venueId: string): string {
-    return this.venueNames().get(venueId) ?? 'Bilinmeyen mekan';
   }
 
   // Tarihi geçmiş etkinlikte Yayınla / İptal et butonları gösterilmez (backend'de de yasak)

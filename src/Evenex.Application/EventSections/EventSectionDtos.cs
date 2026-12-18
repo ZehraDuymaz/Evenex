@@ -1,5 +1,6 @@
 using Evenex.Common.Dtos;
 using Evenex.Common.Hashing;
+using Evenex.Domain.Enums;
 
 namespace Evenex.Application.EventSections;
 
@@ -16,6 +17,9 @@ public record UpdateEventSectionDto (decimal BasePrice, int Capacity);
 public record EventSectionResponseDto : BaseDto
 {
     [HashId] public int SectionId { get; init; }
+    // Section.Name ve Section.Type'tan kendiliğinden dolar (AutoMapper flattening)
+    public string SectionName { get; init; } = default!;
+    public SectionType SectionType { get; init; }
     [HashId] public int EventId { get; init; }
     public decimal BasePrice { get; init; }
     public int Capacity { get; init; }

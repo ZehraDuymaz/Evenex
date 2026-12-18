@@ -15,8 +15,14 @@ export class VenueService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${API_URL}/venue`;
 
+  /** Tüm mekânlar: etkinlik oluştururken başka organizatörlerin mekânı da seçilebilir */
   getAll(): Observable<VenueResponse[]> {
     return this.http.get<VenueResponse[]>(this.baseUrl);
+  }
+
+  /** Yönetim paneli: organizatörün kendi mekânları; Admin'de hepsi */
+  getMine(): Observable<VenueResponse[]> {
+    return this.http.get<VenueResponse[]>(`${this.baseUrl}/mine`);
   }
 
   getById(id: string): Observable<VenueResponse> {

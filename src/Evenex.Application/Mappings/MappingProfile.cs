@@ -35,7 +35,10 @@ public class MappingProfile : Profile
             // TODO: Kapasite henüz hesaplanmıyor; Section/Seat'ler tamamlanınca buradan toplanacak.
             .ForMember(d => d.Capacity, o => o.MapFrom(_ => 0));
 
-        CreateMap<Event, EventResponseDto>();
+        CreateMap<Event, EventResponseDto>()
+            // (decimal?) sayesinde hiç bölüm yoksa Min() hata vermek yerine null döner
+            .ForMember(d => d.MinPrice, o => o.MapFrom(s =>
+                s.EventSections.Where(es => !es.IsDeleted).Select(es => (decimal?)es.BasePrice).Min()));
         CreateMap<Section, SectionResponseDto>();
         CreateMap<EventSection, EventSectionResponseDto>();
         // UserEmail <- User.Email: AutoMapper isimden anlıyor (flattening), ForMember gerekmiyor.

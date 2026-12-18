@@ -1,4 +1,6 @@
 using AutoMapper;
+using Evenex.Application.Abstractions;
+using Evenex.Application.Common;
 using Evenex.Domain.Entities;
 using Evenex.Domain.Exceptions;
 using Evenex.Domain.Repositories;
@@ -14,21 +16,24 @@ namespace Evenex.Application.EventSections;
 ///   Event entity'si        -> etkinlik taslak değilse bölümler değiştirilemez (EnsureSectionsEditable)
 ///   Bu servis              -> başka kayıtlara bakmayı gerektirenler: etkinlik/bölüm var mı,
 ///                             bölüm etkinliğin mekânına mı ait, aynı bölüm zaten eklenmiş mi
+/// Sahiplik: satış bölümünü, etkinliği kim yönetebiliyorsa o yönetir.
 /// </summary>
 public class EventSectionService
 {
     private readonly IEventSectionRepository _eventSectionRepo;
     private readonly IEventRepository _eventRepo;
     private readonly ISectionRepository _sectionRepo;
+    private readonly ICurrentUserService _currentUser;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
     public EventSectionService(IEventSectionRepository eventSectionRepo, IEventRepository eventRepo, ISectionRepository sectionRepo,
-        IUnitOfWork unitOfWork, IMapper mapper)
+        ICurrentUserService currentUser, IUnitOfWork unitOfWork, IMapper mapper)
     {
         _eventSectionRepo = eventSectionRepo;
         _eventRepo = eventRepo;
         _sectionRepo = sectionRepo;
+        _currentUser = currentUser;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -37,16 +42,22 @@ public class EventSectionService
     public async Task<IEnumerable<EventSectionResponseDto>> GetByEventAsync(int eventId)
     {
         var existingEvent = await GetEventAsync(eventId);
+        EnsureVisible(existingEvent);
         var eventSections = await _eventSectionRepo.GetByEventIdAsync(existingEvent.Id);
         return _mapper.Map<List<EventSectionResponseDto>>(eventSections);
     }
 
     public async Task<EventSectionResponseDto> GetByIdAsync(int id)
-        => _mapper.Map<EventSectionResponseDto>(await GetEventSectionAsync(id));
+    {
+        var eventSection = await GetEventSectionAsync(id);
+        EnsureVisible(await LoadParentEventAsync(eventSection));
+        return _mapper.Map<EventSectionResponseDto>(eventSection);
+    }
 
     public async Task<EventSectionResponseDto> CreateAsync(CreateEventSectionDto dto)
     {
         var existingEvent = await GetEventAsync(dto.EventId);
+        _currentUser.EnsureCanManage(existingEvent);   // başkasının etkinliğiyse 403
         // Yayındaki veya iptal edilmiş etkinliğe bölüm eklenemez (409)
         existingEvent.EnsureSectionsEditable();
 
@@ -76,6 +87,7 @@ public class EventSectionService
     {
         var eventSection = await GetEventSectionAsync(id);
         var parentEvent = await LoadParentEventAsync(eventSection);
+        _currentUser.EnsureCanManage(parentEvent);
         parentEvent.EnsureSectionsEditable();
 
         eventSection.UpdatePricing(dto.BasePrice, dto.Capacity);
@@ -90,10 +102,18 @@ public class EventSectionService
     {
         var eventSection = await GetEventSectionAsync(id);
         var parentEvent = await LoadParentEventAsync(eventSection);
+        _currentUser.EnsureCanManage(parentEvent);
         parentEvent.EnsureSectionsEditable();
 
         await _eventSectionRepo.SoftDeleteAsync(eventSection);
         await _unitOfWork.SaveChangesAsync();
+    }
+
+    // Taslağın fiyatları da taslak: etkinliği göremeyen bölümlerini de göremez (403 değil 404, varlığı belli olmasın)
+    private void EnsureVisible(Event ev)
+    {
+        if (!_currentUser.CanView(ev))
+            throw new KeyNotFoundException("Etkinlik bulunamadı.");
     }
 
     // ---------- Yardımcılar: "kaydı getir, yoksa 404" tekrarını tek yere topluyor ----------

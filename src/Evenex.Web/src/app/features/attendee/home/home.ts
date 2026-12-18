@@ -1,129 +1,87 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Header } from '../../../shared/components/header/header';
+import { EventService } from '../../../core/services/event.service';
+import { EventResponse } from '../../../core/models/api.models';
+import { getErrorMessage } from '../../../core/utils/api-error';
 
-interface EventData {
-  id: string;
-  title: string;
-  date: string;
-  location: string;
-  price: number;
-  imageUrl: string;
-  category: string;
-}
+const HERO_COUNT = 5;
+const SLIDE_MS = 5000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Herkese açık ana sayfa: yayındaki ve yaklaşan etkinlikler. Hangilerinin görüneceğine backend karar veriyor. */
 @Component({
   selector: 'app-home',
-  standalone: true,
-  imports: [CommonModule, RouterModule, Header],
+  imports: [RouterLink, Header, DatePipe, CurrencyPipe],
   templateUrl: './home.html',
   styleUrl: './home.scss'
 })
 export class Home implements OnInit, OnDestroy {
-  categories = ['Tümü', 'Müzik', 'Sahne', 'Spor', 'Aile'];
-  activeCategory = 'Tümü';
-  currentHeroIndex = 0;
-  private autoSlideInterval: any;
+  private readonly eventService = inject(EventService);
 
-  popularEvents: EventData[] = [
-    {
-      id: '1',
-      title: 'Yalın - Anadolu Turnesi',
-      date: '15 Eki 2026 • 20:00',
-      location: 'Harbiye Cemil Topuzlu Açıkhava',
-      price: 450,
-      imageUrl: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=800',
-      category: 'Müzik'
-    },
-    {
-      id: '2',
-      title: 'Adamlar',
-      date: '02 Kas 2026 • 21:00',
-      location: 'Jolly Joker Ankara',
-      price: 250,
-      imageUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=800',
-      category: 'Müzik'
-    },
-    {
-      id: '3',
-      title: 'Salih Bademci - Sesler',
-      date: '20 Eki 2026 • 19:30',
-      location: 'Zorlu PSM',
-      price: 350,
-      imageUrl: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=800',
-      category: 'Sahne'
-    },
-    {
-      id: '4',
-      title: 'Fenerbahçe Beko - Anadolu Efes',
-      date: '10 Kas 2026 • 19:00',
-      location: 'Ülker Spor ve Etkinlik Salonu',
-      price: 150,
-      imageUrl: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&q=80&w=800',
-      category: 'Spor'
-    },
-    {
-      id: '5',
-      title: 'Emir Can İğrek',
-      date: '30 Eyl 2026 • 21:00',
-      location: 'Kültürpark Açıkhava Tiyatrosu',
-      price: 300,
-      imageUrl: 'https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?auto=format&fit=crop&q=80&w=800',
-      category: 'Müzik'
-    },
-    {
-      id: '6',
-      title: 'Ebru Yaşar & Senfoni Orkestrası',
-      date: '05 Ara 2026 • 20:30',
-      location: 'Bostancı Gösteri Merkezi',
-      price: 500,
-      imageUrl: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-      category: 'Müzik'
-    }
-  ];
+  readonly events = signal<EventResponse[]>([]);
+  readonly isLoading = signal(true);
+  readonly errorMessage = signal('');
 
-  get filteredEvents() {
-    if (this.activeCategory === 'Tümü') return this.popularEvents;
-    return this.popularEvents.filter(e => e.category === this.activeCategory);
+  readonly searchText = signal('');
+  /** Kaç gün içindeki etkinlikler gösterilsin? 0 = sınır yok */
+  readonly dayLimit = signal(0);
+
+  // computed: arama metni, gün sınırı veya liste değişince kendiliğinden yeniden hesaplanır
+  readonly filteredEvents = computed(() => {
+    // toLocaleLowerCase('tr'): Türkçe'de "I" -> "ı", "İ" -> "i". Düz toLowerCase() bunu yanlış yapar.
+    const search = this.searchText().trim().toLocaleLowerCase('tr');
+    const limit = this.dayLimit();
+    const latest = Date.now() + limit * DAY_MS;
+
+    return this.events().filter((event) => {
+      const text = `${event.title} ${event.venueName} ${event.venueAddress}`.toLocaleLowerCase('tr');
+      return text.includes(search) && (limit === 0 || new Date(event.eventDate).getTime() <= latest);
+    });
+  });
+
+  // Backend listeyi en yakın tarihten başlayarak verdiği için ilk 5 = en yakın 5 etkinlik
+  readonly heroEvents = computed(() => this.events().slice(0, HERO_COUNT));
+  private readonly heroIndex = signal(0);
+  readonly heroEvent = computed<EventResponse | undefined>(() => this.heroEvents()[this.heroIndex()]);
+
+  private slideTimer?: ReturnType<typeof setInterval>;
+
+  ngOnInit(): void {
+    this.eventService.getPublic().subscribe({
+      next: (events) => {
+        this.events.set(events);
+        this.isLoading.set(false);
+        this.startAutoSlide();
+      },
+      error: (error) => {
+        this.errorMessage.set(getErrorMessage(error));
+        this.isLoading.set(false);
+      }
+    });
   }
 
-  setCategory(cat: string) {
-    this.activeCategory = cat;
+  // Sayfadan çıkılınca zamanlayıcıyı durdur, yoksa arka planda çalışmaya devam eder
+  ngOnDestroy(): void {
+    clearInterval(this.slideTimer);
   }
 
-  ngOnInit() {
-    this.startAutoSlide();
+  onUserSlide(step: 1 | -1): void {
+    this.slide(step);
+    this.startAutoSlide(); // kullanıcı bastıysa süreyi baştan say
   }
 
-  ngOnDestroy() {
-    this.stopAutoSlide();
-  }
-
-  startAutoSlide() {
-    this.autoSlideInterval = setInterval(() => {
-      this.nextHero();
-    }, 3000);
-  }
-
-  stopAutoSlide() {
-    if (this.autoSlideInterval) {
-      clearInterval(this.autoSlideInterval);
+  private startAutoSlide(): void {
+    clearInterval(this.slideTimer);
+    if (this.heroEvents().length > 1) {
+      this.slideTimer = setInterval(() => this.slide(1), SLIDE_MS);
     }
   }
 
-  nextHero() {
-    this.currentHeroIndex = (this.currentHeroIndex + 1) % this.popularEvents.length;
-  }
-
-  prevHero() {
-    this.currentHeroIndex = (this.currentHeroIndex - 1 + this.popularEvents.length) % this.popularEvents.length;
-  }
-
-  onUserSlide(direction: 'next' | 'prev') {
-    this.stopAutoSlide();
-    if (direction === 'next') this.nextHero();
-    else this.prevHero();
-    this.startAutoSlide();
+  // % (mod): sondan sonra başa döner. "+ count" ise baştan geri gidince eksiye düşmesin diye.
+  private slide(step: number): void {
+    const count = this.heroEvents().length;
+    this.heroIndex.update((index) => (index + step + count) % count);
   }
 }

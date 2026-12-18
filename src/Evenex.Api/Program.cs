@@ -131,6 +131,10 @@ var app = builder.Build();
 // İlk Admin'i oluştur (ayarlarda Admin:Email / Admin:Password varsa). Bkz. Infrastructure/Seeding/AdminSeeder.cs
 await AdminSeeder.SeedAdminAsync(app.Services);
 
+// Örnek mekân/etkinlikler: sadece Development'ta ve "-- --SeedDemoData true" ile istenirse. Bkz. DemoDataSeeder.cs
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("SeedDemoData"))
+    await DemoDataSeeder.SeedAsync(app.Services);
+
 // Middleware sırası önemli: istek bunlardan yukarıdan aşağıya geçer.
 // Exception handler en başta olmalı ki altındaki her şeyin hatasını yakalayabilsin.
 app.UseExceptionHandler();

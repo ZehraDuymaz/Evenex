@@ -1,0 +1,55 @@
+<app-header></app-header>
+
+<main class="detail">
+  <a class="link-primary" routerLink="/">← Tüm etkinlikler</a>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  } @else if (isLoading()) {
+    <div class="state-message">Etkinlik yükleniyor...</div>
+  } @else if (event(); as ev) {
+    @if (notice()) {
+      <div class="alert alert-info">{{ notice() }}</div>
+    }
+
+    <header class="detail-hero">
+      @if (ev.imageUrl) {
+        <img [src]="ev.imageUrl" alt="" />
+      }
+      <h1>{{ ev.title }}</h1>
+      <p>🗓️ {{ ev.eventDate | date }}</p>
+      <p>📍 {{ ev.venueName }}, {{ ev.venueAddress }}</p>
+    </header>
+
+    <section>
+      <h2>Etkinlik hakkında</h2>
+      <p class="description">{{ ev.description }}</p>
+    </section>
+
+    <section>
+      <h2>Bölümler ve fiyatlar</h2>
+      @if (sections().length === 0) {
+        <div class="state-message">Henüz satışa açılmış bölüm yok.</div>
+      } @else {
+        <div class="row-list">
+          @for (section of sections(); track section.id) {
+            <article class="list-card">
+              <div class="list-card-body">
+                <h3 class="list-card-title">{{ section.sectionName }}</h3>
+                <p class="list-card-meta">
+                  {{ sectionTypeLabels[section.sectionType] }},
+                  {{ section.remainingCapacity > 0 ? section.remainingCapacity + ' yer kaldı' : 'Tükendi' }}
+                </p>
+              </div>
+              <strong class="price">{{ section.basePrice | currency: 'TRY' }}</strong>
+            </article>
+          }
+        </div>
+        @if (!notice()) {
+          <!-- Rezervasyon/sipariş özelliği gelince burası "Bilet Al" butonu olacak -->
+          <p class="list-card-meta">Online bilet satışı yakında açılacak.</p>
+        }
+      }
+    </section>
+  }
+</main>

@@ -30,6 +30,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             KeyNotFoundException        => (StatusCodes.Status404NotFound, "Kayıt bulunamadı"),
             ArgumentException           => (StatusCodes.Status400BadRequest, "Geçersiz istek"),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Yetkisiz işlem"),
+            ForbiddenAccessException    => (StatusCodes.Status403Forbidden, "Erişim engellendi"),
             DomainException             => (StatusCodes.Status409Conflict, "İş kuralı ihlali"),
             _                           => (StatusCodes.Status500InternalServerError, "Sunucu hatası")
         };
