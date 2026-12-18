@@ -30,6 +30,8 @@ export class CreateEvent implements OnInit {
     description: ['', Validators.required],
     date: ['', Validators.required],
     time: ['', Validators.required],
+    // İsteğe bağlı; yazılırsa http(s) ile başlamalı (backend'de aynı kural: EventImageUrl)
+    imageUrl: ['', [Validators.pattern(/^\s*https?:\/\/\S+\s*$/i), Validators.maxLength(500)]],
     // Fiyat backend'de etkinliğe değil EventSection'a (bölüme) ait; bilet satış tarihi ise henüz yok.
     // Backend desteklediğinde açılacak.
     price: [{ value: '', disabled: true }],
@@ -67,7 +69,7 @@ export class CreateEvent implements OnInit {
       return;
     }
 
-    const { venueId, title, description, date, time } = this.eventForm.getRawValue();
+    const { venueId, title, description, date, time, imageUrl } = this.eventForm.getRawValue();
 
     // Tarih ("2026-12-12") ve saat ("20:00") ayrı alanlardan geliyor. toUtcIso bunları Türkiye saati
     // olarak yorumlayıp UTC'ye çevirir: "2026-12-12T17:00:00.000Z" (bkz. core/date.config.ts).
@@ -83,7 +85,7 @@ export class CreateEvent implements OnInit {
     this.errorMessage.set('');
 
     this.eventService
-      .create({ venueId, title, description, eventDate: eventDateIso })
+      .create({ venueId, title, description, eventDate: eventDateIso, imageUrl: imageUrl.trim() || null })
       .subscribe({
         next: () => this.router.navigate(['/admin/events']),
         error: (error) => {
@@ -91,6 +93,11 @@ export class CreateEvent implements OnInit {
           this.isSubmitting.set(false);
         }
       });
+  }
+
+  imageUrlError(): string {
+    const control = this.eventForm.controls.imageUrl;
+    return control.touched && control.invalid ? 'http:// veya https:// ile başlayan, en fazla 500 karakterlik bir adres girin.' : '';
   }
 
   fieldError(field: 'venueId' | 'title' | 'description' | 'date' | 'time'): string {

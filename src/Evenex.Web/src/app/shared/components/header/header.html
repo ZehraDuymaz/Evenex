@@ -10,33 +10,24 @@
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
         </button>
-        <div class="logo-group">
+        <a class="logo-group" routerLink="/">
           <div class="logo-icon">E</div>
           <div>
             <h1 class="logo-text">Evenex</h1>
           </div>
-        </div>
+        </a>
       </div>
 
       <!-- Sağ Taraftaki İkonlar ve Arama -->
       <div class="header-right">
-        <div class="header-search hide-mobile">
-          <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input type="text" placeholder="Etkinlik, sanatçı ya da mekan arayın" />
-        </div>
-
-        <button class="icon-btn hide-mobile">
+        <a class="icon-btn hide-mobile" [routerLink]="auth.isLoggedIn() ? '/admin/dashboard' : '/auth/login'">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
-          <span class="btn-text">Hesabım</span>
-        </button>
+          <span class="btn-text">{{ auth.isLoggedIn() ? 'Hesabım' : 'Giriş Yap' }}</span>
+        </a>
 
         <button class="icon-btn">
           <div class="cart-icon-wrapper">
@@ -94,8 +85,14 @@
     </button>
   </div>
   <nav class="sidebar-nav">
-    <a href="javascript:void(0)" class="nav-link" (click)="toggleSidebar()">Hesabım</a>
-    <a href="javascript:void(0)" class="nav-link" (click)="toggleSidebar()">Biletlerim</a>
-    <a href="javascript:void(0)" class="nav-link" (click)="toggleSidebar()">Ayarlar</a>
+    <a routerLink="/" class="nav-link" (click)="toggleSidebar()">Etkinlikler</a>
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/admin/dashboard" class="nav-link" (click)="toggleSidebar()">Kontrol Paneli</a>
+      <a routerLink="/admin/settings" class="nav-link" (click)="toggleSidebar()">Ayarlar</a>
+      <a href="javascript:void(0)" class="nav-link" (click)="logout()">Çıkış Yap</a>
+    } @else {
+      <a routerLink="/auth/login" class="nav-link" (click)="toggleSidebar()">Giriş Yap</a>
+      <a routerLink="/auth/signup" class="nav-link" (click)="toggleSidebar()">Kayıt Ol</a>
+    }
   </nav>
 </div>

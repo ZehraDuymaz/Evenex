@@ -30,7 +30,7 @@ describe('Venues', () => {
 
   it('should create', () => {
     fixture.detectChanges();
-    httpMock.expectOne(`${API_URL}/venue`).flush([]);
+    httpMock.expectOne(`${API_URL}/venue/mine`).flush([]);
     expect(component).toBeTruthy();
   });
 
@@ -38,7 +38,7 @@ describe('Venues', () => {
     fixture.detectChanges(); // ngOnInit çalışır -> GET /api/venue isteği atılır
 
     // İsteği yakalayıp backend gibi cevap veriyoruz
-    httpMock.expectOne(`${API_URL}/venue`).flush([
+    httpMock.expectOne(`${API_URL}/venue/mine`).flush([
       { id: 'wk1JaEWX', name: 'Zorlu PSM', address: 'İstanbul', capacity: 0 },
     ]);
     await fixture.whenStable();
@@ -52,7 +52,7 @@ describe('Venues', () => {
     fixture.detectChanges();
 
     // status 0 = sunucuya hiç ulaşılamadı (API kapalı)
-    httpMock.expectOne(`${API_URL}/venue`).error(new ProgressEvent('error'), { status: 0 });
+    httpMock.expectOne(`${API_URL}/venue/mine`).error(new ProgressEvent('error'), { status: 0 });
     await fixture.whenStable();
 
     const html = fixture.nativeElement as HTMLElement;

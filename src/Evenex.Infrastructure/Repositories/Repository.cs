@@ -42,9 +42,13 @@ public abstract class Repository<T> : IRepository<T> where T : BaseEntity
 
     // Update sadece EF'ye "bu nesne değişti" der; asıl SQL UPDATE, UnitOfWork.SaveChangesAsync'te çalışır.
     // İçeride beklenecek bir iş olmadığı için async yerine hazır tamamlanmış Task dönüyoruz.
+    //
+    // _set.Update(entity) yerine Entry(...).State: Update, entity'ye bağlı nesneleri de (örn. EventSection.Section)
+    // "değişti" işaretliyordu; AuditInterceptor da dokunulmamış kayıtlara ModifiedUser yazıyordu.
+    // Böyle sadece verilen kayıt işaretlenir; bağlı nesnede gerçek bir değişiklik varsa EF onu kendisi fark eder.
     public virtual Task UpdateAsync(T entity)
     {
-        _set.Update(entity);
+        _db.Entry(entity).State = EntityState.Modified;
         return Task.CompletedTask;
     }
 
@@ -53,7 +57,7 @@ public abstract class Repository<T> : IRepository<T> where T : BaseEntity
         entity.IsDeleted = true;
         // ModifiedDate/User/IP burada set edilmiyor: entity "Modified" olarak işaretlendiği için
         // AuditInterceptor kaydederken "kim, ne zaman, nereden sildi" bilgisini otomatik yazıyor.
-        _set.Update(entity);
+        _db.Entry(entity).State = EntityState.Modified;
         return Task.CompletedTask;
     }
 }

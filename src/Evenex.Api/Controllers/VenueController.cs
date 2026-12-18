@@ -25,6 +25,11 @@ public class VenueController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll () => Ok(await _venueService.GetAllVenuesAsync());
 
+    // Yönetim paneli listesi: organizatörün kendi mekânları, Admin'de hepsi
+    [Authorize(Roles = RoleNames.OrganizerOrAdmin)]
+    [HttpGet("mine")]
+    public async Task<IActionResult> GetMine () => Ok(await _venueService.GetMineAsync());
+
     [HttpGet("{id}")]
     public async Task<IActionResult> GetVenueById ([HashId] int id) => Ok(await _venueService.GetByIdAsync(id));
 

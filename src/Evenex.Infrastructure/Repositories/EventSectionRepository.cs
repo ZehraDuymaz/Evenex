@@ -12,7 +12,11 @@ public class EventSectionRepository : Repository<EventSection>, IEventSectionRep
     public EventSectionRepository (AppDbContext db) : base(db) { }
 
     public async Task<IEnumerable<EventSection>> GetByEventIdAsync(int eventId)
-        => await _set.Where(es => es.EventId == eventId && !es.IsDeleted).ToListAsync();
+        => await _set.Include(es => es.Section).Where(es => es.EventId == eventId && !es.IsDeleted).ToListAsync();
+
+    // Bölüm adı/türü cevapta gösterildiği için Section ile birlikte getiriyoruz (üst sınıftaki virtual metodu eziyoruz)
+    public override Task<EventSection?> GetByIdAsync(int id)
+        => _set.Include(es => es.Section).FirstOrDefaultAsync(es => es.Id == id && !es.IsDeleted);
 
     // AnyAsync: "en az bir tane var mı?" SQL'de EXISTS'e çevrilir; tüm kayıtları çekmeden cevap verir
     public Task<bool> ExistsAsync(int eventId, int sectionId)

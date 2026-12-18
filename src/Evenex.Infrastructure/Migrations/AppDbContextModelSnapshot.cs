@@ -101,6 +101,10 @@ namespace Evenex.Infrastructure.Migrations
                     b.Property<DateTime>("EventDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -112,6 +116,9 @@ namespace Evenex.Infrastructure.Migrations
 
                     b.Property<string>("ModifiedUser")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OrganizerId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -126,6 +133,8 @@ namespace Evenex.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizerId");
 
                     b.HasIndex("VenueId");
 
@@ -619,7 +628,12 @@ namespace Evenex.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("OrganizerId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizerId");
 
                     b.ToTable("Venues");
                 });
@@ -637,11 +651,19 @@ namespace Evenex.Infrastructure.Migrations
 
             modelBuilder.Entity("Evenex.Domain.Entities.Event", b =>
                 {
+                    b.HasOne("Evenex.Domain.Entities.User", "Organizer")
+                        .WithMany()
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Evenex.Domain.Entities.Venue", "Venue")
                         .WithMany()
                         .HasForeignKey("VenueId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Organizer");
 
                     b.Navigation("Venue");
                 });
@@ -752,6 +774,17 @@ namespace Evenex.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Evenex.Domain.Entities.Venue", b =>
+                {
+                    b.HasOne("Evenex.Domain.Entities.User", "Organizer")
+                        .WithMany()
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organizer");
                 });
 
             modelBuilder.Entity("Evenex.Domain.Entities.Event", b =>

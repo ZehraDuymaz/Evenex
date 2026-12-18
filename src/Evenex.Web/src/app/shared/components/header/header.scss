@@ -41,6 +41,7 @@
 }
 
 .logo-group {
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -96,41 +97,8 @@
   gap: 1rem;
 }
 
-.header-search {
-  display: flex;
-  align-items: center;
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 0.4rem 0.8rem;
-  width: 300px;
-  transition: border-color 0.2s;
-
-  &:focus-within {
-    border-color: var(--color-primary);
-  }
-
-  .search-icon {
-    color: var(--color-text-muted);
-    margin-right: 0.5rem;
-  }
-
-  input {
-    background: transparent;
-    border: none;
-    outline: none;
-    padding: 3px;
-    color: var(--color-text);
-    width: 100%;
-    font-size: 0.85rem;
-
-    &::placeholder {
-      color: var(--color-text-muted);
-    }
-  }
-}
-
 .icon-btn {
+  text-decoration: none;
   background: transparent;
   border: none;
   color: var(--color-text);

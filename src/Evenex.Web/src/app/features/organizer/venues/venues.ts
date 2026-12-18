@@ -30,7 +30,7 @@ export class Venues implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    this.venueService.getAll().subscribe({
+    this.venueService.getMine().subscribe({
       next: (venues) => {
         this.venues.set(venues);
         this.isLoading.set(false);

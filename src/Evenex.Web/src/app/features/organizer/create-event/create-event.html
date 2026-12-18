@@ -32,6 +32,8 @@
           [placeholder]="isLoadingVenues() ? 'Mekanlar yükleniyor...' : 'Mekan seçin'"
           [error]="fieldError('venueId')"></app-ui-select>
         <app-ui-input label="Açıklama" formControlName="description" [error]="fieldError('description')"></app-ui-input>
+        <app-ui-input label="Kapak Görseli Adresi" type="url" formControlName="imageUrl" placeholder="https://..."
+          hint="İsteğe bağlı: görselin internet adresi" [error]="imageUrlError()"></app-ui-input>
         <app-ui-input label="Fiyat (TL)" type="number" formControlName="price"
           hint="Yakında: fiyat bölüm bazında belirlenecek"></app-ui-input>
       </div>

@@ -56,6 +56,9 @@ public class AppDbContext : DbContext
         // HasMaxLength(20): nvarchar(max) yerine kısa kolon (en uzun değer "Published" = 9 karakter).
         modelBuilder.Entity<Event>().Property(e => e.Status).HasConversion<string>().HasMaxLength(20);
 
+        // 500: EventImageUrl.MaxLength ile aynı sınır
+        modelBuilder.Entity<Event>().Property(e => e.ImageUrl).HasMaxLength(500);
+
         // RowVersion: SQL Server'ın "rowversion" tipi. Değerini her INSERT/UPDATE'te veritabanı KENDİSİ değiştirir.
         // EF bunu concurrency token olarak kullanır: UPDATE ... WHERE Id = @id AND RowVersion = @eskiDeger.
         // Bu arada başkası kaydı değiştirdiyse hiçbir satır güncellenmez ve EF DbUpdateConcurrencyException fırlatır;

@@ -9,4 +9,16 @@ namespace Evenex.Domain.Repositories;
 /// </summary>
 public interface IEventRepository : IRepository<Event>
 {
+    // Aşağıdaki üç okuma, etkinliği mekânı ve satış bölümleriyle birlikte getirir (mekân adı, en düşük fiyat için).
+
+    Task<Event?> GetWithDetailsAsync(int id);
+
+    // Herkese açık liste: sadece yayındaki ve tarihi geçmemiş etkinlikler, en yakın tarih önce
+    Task<IEnumerable<Event>> GetPublicAsync();
+
+    // Bir organizatörün etkinlikleri (taslaklar dahil); organizerId null ise hepsi (Admin)
+    Task<IEnumerable<Event>> GetManagedAsync(int? organizerId);
+
+    // Bu mekânda iptal edilmemiş, yaklaşan etkinlik var mı? (varsa mekân silinemez)
+    Task<bool> HasUpcomingAtVenueAsync(int venueId);
 }

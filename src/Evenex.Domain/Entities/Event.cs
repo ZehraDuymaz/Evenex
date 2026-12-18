@@ -9,8 +9,13 @@ namespace Evenex.Domain.Entities;
 /// Bilet fiyatı ve kontenjan etkinliğin kendisinde değil, EventSection'larda tutulur:
 /// aynı mekânın bölümleri farklı etkinliklerde farklı fiyata satılabilsin diye.
 /// </summary>
-public class Event : BaseEntity
+public class Event : BaseEntity, IOwnedEntity
 {
+    // Kaydın sahibi. Oluşturulurken token'daki kullanıcıdan alınır (istekten ASLA, yoksa başkası adına
+    // kayıt açılabilirdi) ve bir daha değişmez.
+    public int OrganizerId { get; set; }
+    public User Organizer { get; set; } = default!;
+
     // Foreign key + navigation property ikilisi: VenueId veritabanındaki kolon,
     // Venue ise EF Core'un o id'den bulup doldurabildiği nesnenin kendisi.
     public int VenueId { get; set; }
@@ -20,6 +25,8 @@ public class Event : BaseEntity
     // required: nesne oluşturulurken bu alan verilmek zorunda, yoksa derleme hatası
     public required string Description { get; set; }
     public DateTime EventDate { get; set; }
+    // Kapak görselinin internet adresi. İsteğe bağlı; null ise ekranda renkli kapak gösterilir.
+    public string? ImageUrl { get; set; }
     // Yeni etkinlik her zaman taslak başlar.
     // private set: durumu dışarıdan kimse "event.Status = ..." diye değiştiremez; sadece aşağıdaki
     // Publish/Cancel metotları değiştirebilir. Böylece kurallar atlanamaz.

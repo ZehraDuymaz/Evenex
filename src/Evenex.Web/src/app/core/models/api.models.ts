@@ -43,9 +43,13 @@ export type EventStatus = 'Draft' | 'Published' | 'Cancelled';
 export interface EventResponse {
   id: string;
   venueId: string;
+  venueName: string;
+  venueAddress: string;
+  minPrice: number | null; // en ucuz bölümün fiyatı; henüz bölüm yoksa null
   title: string;
   description: string;
   eventDate: string; // ISO formatında tarih, örn. "2030-01-01T20:00:00Z"
+  imageUrl: string | null; // kapak görselinin adresi; yoksa renkli kapak gösterilir
   status: EventStatus;
 }
 
@@ -54,6 +58,7 @@ export interface CreateEventRequest {
   title: string;
   description: string;
   eventDate: string; // UTC ISO string gönderiyoruz (sonunda "Z" olan)
+  imageUrl: string | null;
 }
 
 export type UpdateEventRequest = Omit<CreateEventRequest, 'venueId'>;
@@ -81,6 +86,8 @@ export interface EventSectionResponse {
   id: string;
   eventId: string;
   sectionId: string;
+  sectionName: string;
+  sectionType: SectionType;
   basePrice: number;
   capacity: number;
   remainingCapacity: number; // satıldıkça azalır (bilet satışı gelince)

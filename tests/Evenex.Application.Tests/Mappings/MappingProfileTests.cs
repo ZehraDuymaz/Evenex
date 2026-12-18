@@ -146,4 +146,29 @@ public class MappingProfileTests
         Assert.Equal(5, venue.Id);                  // id'ye dokunulmamalı
         Assert.Equal("a@b.com", venue.CreatedUser); // audit alanlarına dokunulmamalı
     }
+
+    [Fact]
+    public void Event_To_EventResponseDto_FillsVenueNameAndLowestActivePrice()
+    {
+        var deleted = EventSection.Create(7, 3, 100, 10);
+        deleted.IsDeleted = true;
+        var ev = new Event
+        {
+            Id = 7, Title = "Konser", Description = "x",
+            Venue = new Venue { Name = "Zorlu PSM", Address = "İstanbul" },
+            EventSections = [EventSection.Create(7, 1, 500, 10), EventSection.Create(7, 2, 300, 10), deleted]
+        };
+
+        var dto = _mapper.Map<EventResponseDto>(ev);
+
+        Assert.Equal("Zorlu PSM", dto.VenueName);
+        Assert.Equal("İstanbul", dto.VenueAddress);
+        Assert.Equal(300, dto.MinPrice); // silinmiş 100 TL'lik bölüm sayılmaz
+    }
+
+    [Fact]
+    public void Event_WithoutSections_HasNoMinPrice()
+    {
+        Assert.Null(_mapper.Map<EventResponseDto>(new Event { Title = "t", Description = "d" }).MinPrice);
+    }
 }

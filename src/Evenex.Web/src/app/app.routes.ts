@@ -13,6 +13,7 @@ import { CreateEvent } from './features/organizer/create-event/create-event';
 import { VenueSections } from './features/organizer/venue-sections/venue-sections';
 import { EventSections } from './features/organizer/event-sections/event-sections';
 import { Home } from './features/attendee/home/home';
+import { EventDetail } from './features/attendee/event-detail/event-detail';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { OrganizerApply } from './features/organizer/organizer-apply/organizer-apply';
@@ -25,6 +26,8 @@ const adminOnly = [roleGuard(['Admin'], '/admin/dashboard')];
 
 export const routes: Routes = [
   { path: '', component: Home, pathMatch: 'full' },
+  // Herkese açık etkinlik sayfası (giriş gerekmez)
+  { path: 'events/:id', component: EventDetail },
   {
     path: 'auth',
     component: AuthLayout,

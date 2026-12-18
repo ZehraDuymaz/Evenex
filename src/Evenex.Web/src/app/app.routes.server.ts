@@ -6,6 +6,10 @@ export const serverRoutes: ServerRoute[] = [
   // "giriş yapılmamış" sanıp login'e yönlendiren bir sayfa üretirdi.
   { path: 'admin/**', renderMode: RenderMode.Client },
   { path: 'auth/**', renderMode: RenderMode.Client },
+  // Ana sayfa ve etkinlik sayfası API'den canlı veri gösteriyor. Build sırasında çizilseydi (Prerender)
+  // herkes o anki eski listeyi görürdü.
+  { path: '', renderMode: RenderMode.Client },
+  { path: 'events/:id', renderMode: RenderMode.Client },
   {
     path: '**',
     renderMode: RenderMode.Prerender

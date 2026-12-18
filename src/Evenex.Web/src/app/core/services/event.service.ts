@@ -12,8 +12,14 @@ export class EventService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${API_URL}/event`;
 
-  getAll(): Observable<EventResponse[]> {
+  /** Herkese açık liste (ana sayfa): sadece yayındaki ve yaklaşan etkinlikler, en yakın tarih önce */
+  getPublic(): Observable<EventResponse[]> {
     return this.http.get<EventResponse[]>(this.baseUrl);
+  }
+
+  /** Yönetim paneli: organizatörün kendi etkinlikleri (taslaklar dahil); Admin'de hepsi */
+  getMine(): Observable<EventResponse[]> {
+    return this.http.get<EventResponse[]>(`${this.baseUrl}/mine`);
   }
 
   getById(id: string): Observable<EventResponse> {

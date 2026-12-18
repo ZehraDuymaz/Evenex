@@ -23,8 +23,14 @@ public class EventController : ControllerBase
         _eventService = eventService;
     }
 
+    // Herkese açık liste: sadece yayındaki ve tarihi geçmemiş etkinlikler
     [HttpGet]
-    public async Task<IActionResult> GetAll () => Ok(await _eventService.GetEventsAsync());
+    public async Task<IActionResult> GetPublic () => Ok(await _eventService.GetPublicEventsAsync());
+
+    // Yönetim paneli listesi: organizatörün kendi etkinlikleri (taslaklar dahil), Admin'de hepsi
+    [Authorize(Roles = RoleNames.OrganizerOrAdmin)]
+    [HttpGet("mine")]
+    public async Task<IActionResult> GetMine () => Ok(await _eventService.GetMineAsync());
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetEventById ([HashId] int id) => Ok(await _eventService.GetEventByIdAsync(id));
